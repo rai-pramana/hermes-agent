@@ -141,22 +141,32 @@ export function ModelPill({
   const pillLabel = useComposerModelPillLabel({ compact, model: currentModel, reasoningEffort: reasoningEffort || '' })
   const showFullIds = useStore($showFullModelIds)
 
+  // Raw id (`provider/model`) instead of the prettified name — same toggle as
+  // the catalog rows, so the pill never disagrees with the menu.
+  const coreLabel = showFullIds
+    ? currentModel.trim() ||
+      formatModelPillLabel(currentModel, {
+        fastMode,
+        requireCapabilities: !runtimeId,
+        serviceTier,
+        supportsFast: model.supportsFast,
+        supportsUltrafast: model.supportsUltrafast
+      })
+    : formatModelPillLabel(currentModel, {
+        fastMode,
+        requireCapabilities: !runtimeId,
+        serviceTier,
+        supportsFast: model.supportsFast,
+        supportsUltrafast: model.supportsUltrafast
+      })
+
   const label = compact ? (
     <ChevronDown className="size-3.5 shrink-0 opacity-70" />
   ) : (
     <>
       {currentModel.trim() ? (
         <span className={cn(showFullIds && 'font-mono')} title={showFullIds ? currentModel.trim() : undefined}>
-          <span className="truncate">
-            {pillLabel ??
-              formatModelPillLabel(currentModel, {
-                fastMode,
-                requireCapabilities: !runtimeId,
-                serviceTier,
-                supportsFast: model.supportsFast,
-                supportsUltrafast: model.supportsUltrafast
-              })}
-          </span>
+          <span className="truncate">{pillLabel ?? coreLabel}</span>
         </span>
       ) : (
         <GlyphSpinner className="opacity-50" spinner="braille" />
