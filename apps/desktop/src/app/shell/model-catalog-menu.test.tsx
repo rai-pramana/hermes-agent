@@ -21,6 +21,7 @@ import { queryClient } from '@/lib/query-client'
 import { $favoriteModels, favoriteModelKey, toggleFavoriteModel } from '@/store/favorite-models'
 import { $localModelsEnabled } from '@/store/local-models-flag'
 import { localModelsKey, localModelsOwner } from '@/store/local-runtime-jobs'
+import { $showFullModelIds, setShowFullModelIds } from '@/store/model-full-ids'
 import { setShowModelPricing } from '@/store/model-pricing'
 import {
   $modelVisibilityOpen,
@@ -1170,5 +1171,42 @@ describe('model row hover marquee', () => {
 
     fireEvent.pointerEnter(marqueeEl!)
     expect(marqueeEl!.dataset.marquee).toBeUndefined()
+  })
+})
+
+// Fork-only preference: the menu can name a model by its raw `provider/model` id instead of the
+// prettified name. The catalog owns the switch (footer) so every surface that shows a catalog
+// reads the same atom and never disagrees.
+describe('model rows show raw ids when the preference is on', () => {
+  afterEach(() => setShowFullModelIds(false))
+
+  it('keeps the prettified name by default', async () => {
+    renderMenu()
+
+    expect(await screen.findByText('Gemini 3.1 Pro')).toBeTruthy()
+    expect(screen.queryByText('gemini-3.1-pro')).toBeNull()
+  })
+
+  it('renders the raw id in the mono marquee when the preference is on', async () => {
+    setShowFullModelIds(true)
+    renderMenu()
+
+    const raw = await screen.findByText('gemini-3.1-pro')
+    const marquee = raw.closest('.hover-marquee')
+
+    expect(marquee).not.toBeNull()
+    expect(marquee?.className).toContain('font-mono')
+    // The prettified name must not linger anywhere in the row once the raw id is shown.
+    expect(screen.queryByText('Gemini 3.1 Pro')).toBeNull()
+  })
+
+  it('flips the preference from the catalog footer without closing the menu', async () => {
+    renderMenu()
+
+    fireEvent.click(await screen.findByText('Show full model IDs'))
+
+    expect($showFullModelIds.get()).toBe(true)
+    expect(await screen.findByText('gemini-3.1-pro')).toBeTruthy()
+    expect(closeMenu).not.toHaveBeenCalled()
   })
 })

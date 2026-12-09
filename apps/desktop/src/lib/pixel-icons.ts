@@ -405,6 +405,7 @@ export const CODICON_PIXEL: Readonly<Record<string, PixelMapping>> = {
   'symbol-color': 'colors-swatch',
   'symbol-misc': 'circle-square', // rail "Capabilities" (906:19436)
   'symbol-numeric': 'hash',
+  'symbol-string': 'braces', // fork: the catalog's "show raw provider/model ids" toggle
   sync: 'refresh',
   table: 'grid-3x3',
   target: 'target',

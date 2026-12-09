@@ -1,3 +1,8 @@
+// @vitest-environment jsdom
+//
+// The marquee helpers measure a real element's scrollWidth/clientWidth, so this suite needs a
+// DOM: without the marker above the ui-node partition (plain `node`) picks it up and every case
+// dies on `document is not defined`. `discoverJsdomTsFiles` reads exactly this comment.
 import { describe, expect, it } from 'vitest'
 
 import { armMarquee, disarmMarquee } from './marquee'

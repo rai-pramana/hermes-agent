@@ -7,6 +7,7 @@ import { ConfirmHost } from '@/components/confirm-host'
 import { I18nProvider } from '@/i18n'
 import { $confirmRequest } from '@/store/confirm'
 import { $customModels } from '@/store/custom-models'
+import { setShowFullModelIds } from '@/store/model-full-ids'
 import { $knownModels, $visibleModels, modelVisibilityKey, setVisibleModels } from '@/store/model-visibility'
 import { stubResizeObserver } from '@/test/jsdom'
 
@@ -139,5 +140,26 @@ describe('Edit Models reset', () => {
     renderDialog()
 
     expect(screen.queryByRole('button', { name: /reset to defaults/i })).toBeNull()
+  })
+})
+
+// Fork-only preference: the Edit Models list follows the same full-ids switch as the catalog
+// rows, so a model is named the same way wherever it is listed.
+describe('Edit Models rows follow the full-ids preference', () => {
+  afterEach(() => setShowFullModelIds(false))
+
+  it('lists the prettified name by default', async () => {
+    renderDialog()
+
+    expect(await screen.findByText('GPT-5.5')).toBeTruthy()
+    expect(screen.queryByText('gpt-5.5')).toBeNull()
+  })
+
+  it('lists the raw id when the preference is on', async () => {
+    setShowFullModelIds(true)
+    renderDialog()
+
+    expect(await screen.findByText('gpt-5.5')).toBeTruthy()
+    expect(screen.queryByText('GPT-5.5')).toBeNull()
   })
 })

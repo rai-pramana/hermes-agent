@@ -8,6 +8,7 @@ import { type SessionView, SessionViewProvider } from '@/app/chat/session-view'
 import { ModelMenuCloseContext } from '@/app/shell/model-menu-panel'
 import { registry } from '@/contrib/registry'
 import { formatModelPillLabel } from '@/lib/model-status-label'
+import { setShowFullModelIds } from '@/store/model-full-ids'
 import {
   $activeSessionId,
   $currentModel,
@@ -409,5 +410,46 @@ describe('ModelPill Portal single-caret rule and floating surface hook (HADESK-5
 
     expect(screen.getByTestId('model-pill').getAttribute('data-caret-hidden')).toBeNull()
     expect(screen.getByTestId('model-pill').querySelector('.portal-composer-pill-caret')).toBeTruthy()
+  })
+})
+
+// Fork-only preference: with "Show full model IDs" on, the composer pill names the model by its
+// raw id — the same atom the catalog rows read, so the two never disagree.
+describe('ModelPill full model ids', () => {
+  afterEach(() => setShowFullModelIds(false))
+
+  it('names the model by its raw id, in mono, when the preference is on', () => {
+    setShowFullModelIds(true)
+    setCurrentModel('deepseek/deepseek-v4-flash')
+    $activeSessionId.set(null)
+
+    render(<ModelPill disabled={false} model={modelState({ model: 'deepseek/deepseek-v4-flash' })} />)
+
+    const label = screen.getByText('deepseek/deepseek-v4-flash')
+
+    expect(label.className).toContain('font-mono')
+    expect(label.getAttribute('title')).toBe('deepseek/deepseek-v4-flash')
+    expect(screen.getByRole('button').className).toContain('min-w-0')
+  })
+
+  it('keeps the prettified label when the preference is off', () => {
+    setShowFullModelIds(false)
+    setCurrentModel('deepseek/deepseek-v4-flash')
+    $activeSessionId.set(null)
+
+    render(<ModelPill disabled={false} model={modelState({ model: 'deepseek/deepseek-v4-flash' })} />)
+
+    expect(screen.queryByText('deepseek/deepseek-v4-flash')).toBeNull()
+    expect(
+      screen.getByText(
+        formatModelPillLabel('deepseek/deepseek-v4-flash', {
+          fastMode: false,
+          requireCapabilities: true,
+          serviceTier: '',
+          supportsFast: undefined,
+          supportsUltrafast: undefined
+        })
+      )
+    ).toBeTruthy()
   })
 })
