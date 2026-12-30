@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils'
 import { $showFullModelIds } from '@/store/model-full-ids'
 import { $currentModelSource, setModelPickerOpen } from '@/store/session'
 import { usePortalShell } from '@/store/shell-variant'
+import { $unansweredChanges, unansweredKey } from '@/store/unanswered-changes'
 
 import { useComposerModelPillLabel } from './contrib'
 import { onComposerModelMenuRequest } from './focus'
@@ -74,7 +75,8 @@ export function ModelPill({
   const reasoningEffort = useStore(view.$reasoningEffort)
   const modelSource = useStore($currentModelSource)
   const runtimeId = useStore(view.$runtimeId)
-  const menu = usePaneGatedMenu()
+  const waiting = useStore($unansweredChanges).includes(unansweredKey('reply', runtimeId))
+  const menu = usePaneGatedMenu({ keepsKeyboard: true, shut: waiting })
   const { paneVisible, setOpen } = menu
 
   useEffect(() => {
